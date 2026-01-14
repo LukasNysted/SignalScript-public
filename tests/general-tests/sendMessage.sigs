@@ -1,0 +1,17 @@
+main () : void {
+    println("What number do you want to send to?");
+    signum! numRes = prompt(signum);
+    matchRes(numRes, failure, success);
+}
+
+failure (string err) : void {
+    println(err);
+    println("try again");
+    main();
+}
+
+success (signum num) : void {
+    println("What do you want to send");
+    string msg = prompt();
+    send(msg, num);
+}

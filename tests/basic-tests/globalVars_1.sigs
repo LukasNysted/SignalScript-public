@@ -1,0 +1,6 @@
+int x = 6;
+
+main () : int {
+    println(x);
+    return(x);
+}

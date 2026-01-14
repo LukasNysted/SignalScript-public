@@ -1,0 +1,4 @@
+main () : void {
+    int! x = bad("not an int");
+    if isBad(x) then println(getErr(x)); else skip;
+}

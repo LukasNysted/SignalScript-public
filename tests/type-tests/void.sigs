@@ -1,0 +1,8 @@
+main () : void {
+    void x = func();
+    return(x);
+}
+
+func () : void {
+    println("Hello");
+}

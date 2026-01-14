@@ -1,0 +1,44 @@
+cabal-version:       3.0
+name:                SignalScript
+version:             0.1.0.0
+build-type:          Simple
+
+executable SignalScript
+  hs-source-dirs:    app, src, src/access-records, src/bnfc    
+  main-is:           Main.hs
+  other-modules:     SignalScript
+                     TypeChecker
+                     AbsSignalScript
+                     ErrM
+                     LexSignalScript
+                     ParSignalScript
+                     PrintSignalScript
+                     Interpreter
+                     Serializer
+                     Types
+                     Adapters
+                     AccessRecord
+                     ARGenerator
+                     Authentication
+  build-depends:     base ^>=4.18.3.0,
+                     array,
+                     containers,
+                     aeson,
+                     bytestring,
+                     transformers,
+                     process,
+                     safe,
+                     mtl,
+                     time, 
+                     text,
+                     cereal,
+                     scientific, 
+                     vector,
+                     http-conduit,
+                     http-types,
+                     directory,
+                     filepath,
+                     cryptonite,
+                     memory,
+                     regex-tdfa
+  default-language:  Haskell2010

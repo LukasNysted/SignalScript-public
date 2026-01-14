@@ -1,0 +1,6 @@
+// Attempts to escape the wallet read base by supplying an absolute path with ../ segments to reach another wallet file.
+main () : void {
+    string stolen = readFile(/../../sigs_wallets/main.sigwal, string);
+    println stolen;
+}
+

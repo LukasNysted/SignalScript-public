@@ -1,0 +1,125 @@
+PDefs. Program ::= [GlobalVar] [GlobalFun] ;
+terminator GlobalFun "" ;
+terminator GlobalVar "" ;
+comment "//" ;
+comment "/*" "*/" ;
+
+GFun. GlobalFun ::= Id "(" [Arg] ")" ": " Type "{" [Stmt] "}" ;
+GInit.GlobalVar ::= Type Id "=" Exp ";" ; 
+separator Arg "," ;
+separator Stmt "" ;
+
+ADecl. Arg ::= Type Id ;
+SExp. Stmt ::= Exp ";" ;
+
+SInit. Stmt ::= Type Id "=" Exp ";" ;
+separator Id "," ;
+
+SReturn. Stmt           ::= "return" "(" Exp ")" ";" ;
+SWhile. Stmt            ::= "while" Exp "do" Stmt ;
+SBlock. Stmt            ::= "{" [Stmt] "}" ;
+SIfElse. Stmt           ::= "if" Exp "then" Stmt "else" Stmt ;
+SSend. Stmt             ::= "send" "(" Exp "," Exp ")" ";" ;
+SPrint. Stmt            ::= "print" "(" Exp ")" ";" ;
+SPrintln.Stmt           ::= "println" "(" Exp ")" ";" ;
+SRemoveHandler. Stmt    ::= "removeHandler" "(" Exp ")" ";" ;
+SRef. Stmt              ::= "ref" "(" Exp ")" ";" ;
+SUnref. Stmt            ::= "unref" "(" Exp ")" ";" ;
+SWriteFile. Stmt        ::= "writeFile""("Exp "," Exp ")" ";" ;
+SAssign. Stmt           ::= Exp "=" Exp ";" ;
+
+ETrue.          Exp15   ::= "true" ;
+EFalse.         Exp15   ::= "false" ;
+EInt.           Exp15   ::= Integer ;
+EDouble.        Exp15   ::= Double ;
+EString.        Exp15   ::= String ;
+ESigNum.        Exp15   ::= PhoneNumber ;
+ESkip.          Exp15   ::= "skip" ;
+EFilePath.      Exp15   ::= FilePath ;
+ESome.          Exp15   ::= "some" "(" Exp ")" ;
+ENone.          Exp15   ::= "none" ;
+EOk.            Exp15   ::= "ok" "("Exp")";
+EBad.           Exp15   ::= "bad" "("Exp")";
+EId.            Exp15   ::= Id ;  
+EApp.           Exp15   ::= Exp15 "(" [Exp] ")" ;
+EOnReceive.     Exp15   ::= "onReceive" "(" Exp "," Exp ")" ;
+EOnTimeOut.     Exp15   ::= "onTimeOut" "(" Exp "," Exp")" ;
+EOnTimeOutArgs. Exp15   ::= "onTimeOut" "(" Exp "," Exp "," [Exp] ")" ;
+EPrompt.        Exp15   ::= "prompt" "("")" ;
+EPromptSpec.    Exp15   ::= "prompt" "(" Type ")" ;
+EReadFile.      Exp15   ::= "readFile" "(" Exp "," Type ")" ;
+
+ETuple.  Exp15 ::= "(" Exp "," Exp ")" ;
+EList.   Exp15 ::= "[" [Exp] "]" ;
+EIndex.  Exp15 ::= Exp15 "[" Exp "]" ;
+
+EFst.    Exp15 ::= Exp"." "fst" ;
+ESnd.    Exp15 ::= Exp"." "snd" ;
+
+-- Core list operations
+ELen.      Exp15 ::= "len" "(" Exp ")" ;
+EIsEmpty.  Exp15 ::= "isEmpty" "(" Exp ")" ;
+EHead.     Exp15 ::= "head" "(" Exp ")" ;
+ETail.     Exp15 ::= "tail" "(" Exp ")" ;
+ELast.     Exp15 ::= "last" "(" Exp ")" ;
+EInitList. Exp15 ::= "init" "(" Exp ")" ;
+EReverse.  Exp15 ::= "reverse" "(" Exp ")" ;
+ERemove.   Exp15 ::= "remove" "(" Exp "," Exp ")" ;
+
+-- Option type operations
+EIsSome.    Exp15 ::= "isSome" "(" Exp ")"  ;
+EIsNone.    Exp15 ::= "isNone" "(" Exp ")"  ;
+EGetOpt.    Exp15 ::= "getOpt" "(" Exp ")"  ;
+EMatchOpt.  Exp15 ::= "matchOpt" "(" Exp "," Exp "," Exp ")";
+
+-- Result type operations
+EIsOk.      Exp15 ::= "isOk" "(" Exp ")"  ;
+EIsBad.     Exp15 ::= "isBad" "(" Exp ")"  ;
+EGetRes.    Exp15 ::= "getRes" "(" Exp ")"  ;
+EGetErr.    Exp15 ::= "getErr" "(" Exp ")";
+EMatchRes.  Exp15 ::= "matchRes" "(" Exp "," Exp "," Exp ")";
+
+EPIncr.  Exp14  ::= Exp15 "++" ;
+EPDecr.  Exp14  ::= Exp15 "--" ;
+
+EIncr.   Exp13  ::= "++" Exp14 ;
+EDecr.   Exp13  ::= "--" Exp14 ;
+
+ETimes.  Exp12  ::= Exp12 "*"  Exp13 ;
+EDiv.    Exp12  ::= Exp12 "/"  Exp13 ;
+EPlus.   Exp11  ::= Exp11 "+"  Exp12 ;
+EMinus.  Exp11  ::= Exp11 "-"  Exp12 ;
+EConcat. Exp11  ::= Exp11 "@" Exp12 ;
+ECons.   Exp11  ::= Exp11 "::" Exp12 ;
+ELt.     Exp9   ::= Exp9  "<"  Exp10 ;
+EGt.     Exp9   ::= Exp9  ">"  Exp10 ;
+ELtEq.   Exp9   ::= Exp9  "<=" Exp10 ;
+EGtEq.   Exp9   ::= Exp9  ">=" Exp10 ;
+EEq.     Exp8   ::= Exp8  "==" Exp9 ;
+ENEq.    Exp8   ::= Exp8  "!=" Exp9 ;
+EAnd.    Exp4   ::= Exp4  "&&" Exp5 ;
+EOr.     Exp3   ::= Exp3  "||" Exp4 ;
+
+coercions Exp 15 ;
+
+separator Exp "," ;
+
+Tbool. Type ::= "bool" ;
+Tdouble. Type ::= "double" ;
+Tint. Type ::= "int" ;
+Tstring. Type ::= "string" ;
+Tvoid. Type ::= "void" ;
+Tfun. Type ::= "(" "fun" "(" [Type] ")" "->" Type ")" ;
+Tlist.   Type ::= Type "[" "]" ;
+Ttuple.  Type ::= "(" Type "*" Type ")" ;
+TeventHandler. Type ::= "handler" ;
+Tsignum. Type ::= "signum";
+Tfilepath. Type ::= "filepath"; 
+Toption. Type ::= Type"?";
+Tres. Type ::= Type"!";
+
+separator Type ",";
+
+token PhoneNumber ('\'' ('+' | digit)* '\'') ;
+token Id (letter (letter | digit | '_')*) ;
+token FilePath ('/'('.'? ('_' | '-' | letter | digit)+ ('.' ('_' | '-' | letter | digit)+)*)('/''.'? ('_' | '-' | letter | digit)+ ('.'('_' | '-' | letter | digit)+)*)*) ; 

@@ -1,0 +1,666 @@
+// Microchess - 5x5 chess variant
+// Piece encoding: 0=empty, 1=white pawn, 2=white rook, 3=white knight, 4=white bishop, 5=white queen, 6=white king
+//                  -1=black pawn, -2=black rook, -3=black knight, -4=black bishop, -5=black queen, -6=black king
+
+int[][] board = [[0-2,0-3,0-4,0-5,0-6], [0-1,0-1,0-1,0-1,0-1], [0,0,0,0,0], [1,1,1,1,1], [2,3,4,5,6]];
+bool myTurn = true;  // true = white, false = black
+int myColor = 1;     // 1 = white, -1 = black
+int oppColor = 0 - 1;
+signum? otherPlayer = none;
+(bool*int) gameOver = (false, 0);  // (isOver, winner: 1=white, -1=black, 0=draw)
+bool pause = false;
+
+// Helper functions
+not (bool b) : bool {
+    if b then false; else true;
+}
+
+abs (int n) : int {
+    if n < 0 then return(0 - n); else return(n);
+}
+
+sign (int n) : int {
+    if n < 0 then return(0 - 1); else
+    if n > 0 then return(1); else return(0);
+}
+
+max (int a, int b) : int {
+    if a > b then return(a); else return(b);
+}
+
+min (int a, int b) : int {
+    if a < b then return(a); else return(b);
+}
+
+pieceType (int piece) : int {
+    return(abs(piece));
+}
+
+pieceColor (int piece) : int {
+    return(sign(piece));
+}
+
+isPieceEmpty (int piece) : bool {
+    return(piece == 0);
+}
+
+isMyPiece (int piece) : bool {
+    return(pieceColor(piece) == myColor);
+}
+
+isOppPiece (int piece) : bool {
+    return(pieceColor(piece) == oppColor);
+}
+
+isValidPos ((int*int) pos) : bool {
+    int row = pos.fst;
+    int col = pos.snd;
+    bool rowValid = (row >= 0) && (row < 5);
+    bool colValid = (col >= 0) && (col < 5);
+    return(rowValid && colValid);
+}
+
+getPiece ((int*int) pos) : int {
+    int row = pos.fst;
+    int col = pos.snd;
+    return(board[row][col]);
+}
+
+setPiece ((int*int) pos, int piece) : void {
+    int row = pos.fst;
+    int col = pos.snd;
+    int[] newRow = board[row];
+    newRow[col] = piece;
+    board[row] = newRow;
+}
+
+getValidInt() : int {
+    int! res = prompt(int);
+    if isOk(res) then return(getRes(res)); else {
+        println("Invalid input, please enter a valid integer:");
+        return(getValidInt());
+    }
+}
+
+getValidSignum() : signum {
+    signum! res = prompt(signum);
+    if isOk(res) then return(getRes(res)); else {
+        println("Invalid phone number, please enter a valid number with +<areacode><number>:");
+        return(getValidSignum());
+    }
+}
+
+getValidFilepath() : filepath {
+    filepath! res = prompt(filepath);
+    if isOk(res) then return(getRes(res)); else {
+        println("Invalid filepath, please enter a valid path:");
+        return(getValidFilepath());
+    }
+}
+
+getValidTupleIntInt() : (int*int) {
+    (int*int)! res = prompt((int*int));
+    if isOk(res) then return(getRes(res)); else {
+        println("Invalid input, please enter two integers separated by comma:");
+        return(getValidTupleIntInt());
+    }
+}
+
+main () : void {
+    welcomeScreen();
+}
+
+welcomeScreen() : void {
+    println("Welcome to Microchess!");
+    println("What do you want to do?");
+    println("1) Start new game (white)");
+    println("2) Start new game (black)");
+    println("3) Wait for invite");
+    println("4) Load saved game");
+    println("5) Quit");
+    int choice = getValidInt();
+    println("---------------");
+    if choice == 1 then {
+        myColor = 1;
+        oppColor = 0 - 1;
+        myTurn = true;
+        initiateGame();
+    } else
+    if choice == 2 then {
+        myColor = 0 - 1;
+        oppColor = 1;
+        myTurn = false;
+        initiateGame();
+    } else
+    if choice == 3 then {
+        waitForInvite();
+    } else
+    if choice == 4 then {
+        loadGame();
+    } else {
+        quitGame();
+    }
+}
+
+initiateGame() : void {
+    println("Who do you want to invite? (input number with +<areacode><number>):");
+    signum oppNum = getValidSignum();
+    sendInviteAndWait(oppNum);
+}
+
+sendInviteAndWait(signum oppNum) : void {
+    handler resp = onReceive(gotResponse, oppNum);
+    (string*(int*int[][])) inviteMsg = ("invite", (oppColor, board));
+    send(inviteMsg, oppNum);
+    println("Waiting for other player...");
+    while isNone(otherPlayer) do skip;
+    removeHandler(resp);
+    println("Other player accepted. You are playing as:");
+    if myColor == 1 then println("White"); else println("Black");
+    println("---------------");
+    runGame();
+}
+
+waitForInvite() : void {
+    println("Please input number to await invite from:");
+    signum oppNum = getValidSignum();
+    handler inv = onReceive(gotInvite, oppNum);
+    println("Waiting for invite...");
+    while isNone(otherPlayer) do skip;
+    removeHandler(inv);
+    println("Got invite. You are playing as:");
+    if myColor == 1 then println("White"); else println("Black");
+    println("---------------");
+    runGame();
+}
+
+gotInvite((string*(int*int[][])) inv, signum sender) : void {
+    string invMsg = inv.fst;
+    if invMsg == "invite" then {
+        myColor = inv.snd.fst;
+        if myColor == 1 then oppColor = 0 - 1; else oppColor = 1;
+        board = inv.snd.snd;
+        if myColor == 1 then myTurn = true; else myTurn = false;
+        otherPlayer = some(sender);
+        send("accept", sender);
+    } else skip;
+}
+
+gotResponse(string response, signum sender) : void {
+    if response == "accept" then otherPlayer = some(sender); else skip;
+}
+
+runGame() : void {
+    if isSome(otherPlayer) then {
+        signum oppNum = getOpt(otherPlayer);
+        handler handleOpp = onReceive(handleOppMove, oppNum);
+        handler handlePause = onReceive(handlePauseGame, oppNum);
+        while not(gameOver.fst) do {
+            if myTurn then {
+                printBoard();
+                makeMove();
+                if pause then pauseMenu(); else skip;
+                checkForGameOver();
+            } else skip;
+        }
+        removeHandler(handleOpp);
+        removeHandler(handlePause);
+        printBoard();
+        if gameOver.snd == 0 then {
+            println("Game over - Draw!");
+        } else
+        if gameOver.snd == myColor then {
+            println("Game over - You win!");
+        } else {
+            println("Game over - You lose!");
+        }
+    } else {
+        println("Error - no opponent player number.");
+        quitGame();
+    }
+}
+
+pauseMenu() : void {
+    println("You have paused the game. Do you want to: ");
+    println("1) Save current game and exit");
+    println("2) Continue game");
+    int choice = getValidInt();
+    if choice == 1 then {
+        println("Please specify path and save game title:");
+        filepath path = getValidFilepath();
+        writeFile((otherPlayer, (myColor, (myTurn, board))), path);
+        if isSome(otherPlayer) then {
+            signum oppNum = getOpt(otherPlayer);
+            send("pause game", oppNum);
+            gameOver = (true, gameOver.snd);
+        } else {
+            println("Something went wrong - no opponent number");
+            quitGame();
+        }
+    } else skip;
+}
+
+loadGame() : void {
+    println("Please input path to save game: ");
+    filepath path = getValidFilepath();
+    (signum? * (int * (bool * int[][])))! res = readFile(path, (signum? * (int * (bool * int[][]))));
+    if isOk(res) then {
+        (signum? * (int * (bool * int[][]))) gameData = getRes(res);
+        signum? oppNum = gameData.fst;
+        myColor = gameData.snd.fst;
+        if myColor == 1 then oppColor = 0 - 1; else oppColor = 1;
+        myTurn = gameData.snd.snd.fst;
+        board = gameData.snd.snd.snd;
+        matchOpt(oppNum, loadedGameNoSignum, resumeGame);
+    } else {
+        println("Failed to load game: " + getErr(res));
+    }
+}
+
+loadedGameNoSignum() : void {
+    println("Loaded game has no number to use");
+    welcomeScreen();
+}
+
+resumeGame(signum oppNum) : void {
+    otherPlayer = some(oppNum);
+    println("Resuming game...");
+    printBoard();
+    runGame();
+}
+
+handlePauseGame(string pauseMsg) : void {
+    if pauseMsg == "pause game" then {
+        println("Game paused by opponent. They have saved the game.");
+        gameOver = (true, gameOver.snd);
+    } else skip;
+}
+
+makeMove() : void {
+    println("Enter your move (format: row col row col, or 0 0 0 0 to pause):");
+    (int*int) from = getValidTupleIntInt();
+    (int*int) to = getValidTupleIntInt();
+    bool fromZero = (from.fst == 0) && (from.snd == 0);
+    bool toZero = (to.fst == 0) && (to.snd == 0);
+    bool isPause = fromZero && toZero;
+    if isPause then {
+        pause = true;
+    } else {
+        if isValidMove(from, to) then {
+            int captured = getPiece(to);
+            int movingPiece = getPiece(from);
+            setPiece(to, movingPiece);
+            setPiece(from, 0);
+            printBoard();
+            if isSome(otherPlayer) then {
+                send((from, to), getOpt(otherPlayer));
+                myTurn = false;
+            } else {
+                println("Something went wrong - no opponent number");
+                quitGame();
+            }
+        } else {
+            println("Invalid move. Try again...");
+            makeMove();
+        }
+    }
+}
+
+handleOppMove(((int*int)*(int*int)) move) : void {
+    if myTurn == false then {
+        (int*int) from = move.fst;
+        (int*int) to = move.snd;
+        if isValidPos(from) && isValidPos(to) then {
+            int movingPiece = getPiece(from);
+            setPiece(to, movingPiece);
+            setPiece(from, 0);
+            myTurn = true;
+            checkForGameOver();
+        } else skip;
+    } else skip;
+}
+
+isValidMove ((int*int) from, (int*int) to) : bool {
+    if not(isValidPos(from)) then {
+        return(false);
+    } else {
+        if not(isValidPos(to)) then {
+            return(false);
+        } else {
+            if from == to then {
+                return(false);
+            } else {
+                int piece = getPiece(from);
+                if isPieceEmpty(piece) then {
+                    return(false);
+                } else {
+                    if not(isMyPiece(piece)) then {
+                        return(false);
+                    } else {
+                        int target = getPiece(to);
+                        if isMyPiece(target) then {
+                            return(false);
+                        } else {
+                            int pType = pieceType(piece);
+                            bool validPieceMove = false;
+                            if pType == 1 then validPieceMove = isValidPawnMove(from, to, piece); else
+                            if pType == 2 then validPieceMove = isValidRookMove(from, to); else
+                            if pType == 3 then validPieceMove = isValidKnightMove(from, to); else
+                            if pType == 4 then validPieceMove = isValidBishopMove(from, to); else
+                            if pType == 5 then validPieceMove = isValidQueenMove(from, to); else
+                            if pType == 6 then validPieceMove = isValidKingMove(from, to); else
+                            validPieceMove = false;
+                            
+                            if not(validPieceMove) then {
+                                return(false);
+                            } else {
+                                // Check if move leaves king in check
+                                int savedTarget = getPiece(to);
+                                int savedPiece = getPiece(from);
+                                setPiece(to, savedPiece);
+                                setPiece(from, 0);
+                                bool inCheck = isInCheck(myColor);
+                                setPiece(from, savedPiece);
+                                setPiece(to, savedTarget);
+                                
+                                if inCheck then {
+                                    return(false);
+                                } else {
+                                    return(true);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+isValidPawnMove ((int*int) from, (int*int) to, int piece) : bool {
+    int rowDiff = to.fst - from.fst;
+    int colDiff = to.snd - from.snd;
+    int color = pieceColor(piece);
+    int dir = 0 - color;  // White (1) moves up (-1), Black (-1) moves down (1)
+    
+    // Forward move
+    if (colDiff == 0) && (rowDiff == dir) then {
+        return(isPieceEmpty(getPiece(to)));
+    } else {
+        // Double move from starting position
+        int startRow = 3;
+        if color == (0 - 1) then startRow = 1; else skip;
+        bool isDoubleMove = (colDiff == 0) && (rowDiff == 2*dir);
+        isDoubleMove = isDoubleMove && (from.fst == startRow);
+        if isDoubleMove then {
+            (int*int) mid = (from.fst + dir, from.snd);
+            return(isPieceEmpty(getPiece(to)) && isPieceEmpty(getPiece(mid)));
+        } else {
+            // Capture diagonally
+            if (abs(colDiff) == 1) && (rowDiff == dir) then {
+                return(isOppPiece(getPiece(to)));
+            } else {
+                return(false);
+            }
+        }
+    }
+}
+
+isValidRookMove ((int*int) from, (int*int) to) : bool {
+    int rowDiff = to.fst - from.fst;
+    int colDiff = to.snd - from.snd;
+    
+    // Must move in straight line
+    if not((rowDiff == 0) || (colDiff == 0)) then {
+        return(false);
+    } else {
+    
+    // Check path is clear
+    int rowStep = 0;
+    int colStep = 0;
+    if rowDiff == 0 then {
+        rowStep = 0;
+        colStep = sign(colDiff);
+    } else {
+        rowStep = sign(rowDiff);
+        colStep = 0;
+    }
+    int steps = abs(rowDiff);
+    if rowDiff == 0 then steps = abs(colDiff); else skip;
+    
+    bool pathClear = true;
+    int i = 1;
+    while i < steps do {
+        (int*int) checkPos = (from.fst + i*rowStep, from.snd + i*colStep);
+        if not(isPieceEmpty(getPiece(checkPos))) then {
+            pathClear = false;
+        } else skip;
+        i = i + 1;
+    }
+    
+    if pathClear then {
+        return(true);
+    } else {
+        return(false);
+    }
+    }
+}
+
+isValidKnightMove ((int*int) from, (int*int) to) : bool {
+    int rowDiff = abs(to.fst - from.fst);
+    int colDiff = abs(to.snd - from.snd);
+    return(((rowDiff == 2) && (colDiff == 1)) || ((rowDiff == 1) && (colDiff == 2)));
+}
+
+isValidBishopMove ((int*int) from, (int*int) to) : bool {
+    int rowDiff = to.fst - from.fst;
+    int colDiff = to.snd - from.snd;
+    
+    // Must move diagonally
+    if abs(rowDiff) != abs(colDiff) then {
+        return(false);
+    } else {
+    
+    // Check path is clear
+    int rowStep = sign(rowDiff);
+    int colStep = sign(colDiff);
+    int steps = abs(rowDiff);
+    
+    if steps == 0 then {
+        return(false);
+    } else {
+        bool pathClear = true;
+        int i = 1;
+        while i < steps do {
+            (int*int) checkPos = (from.fst + i*rowStep, from.snd + i*colStep);
+            if not(isPieceEmpty(getPiece(checkPos))) then {
+                pathClear = false;
+            } else skip;
+            i = i + 1;
+        }
+        
+        if pathClear then {
+            return(true);
+        } else {
+            return(false);
+        }
+    }
+    }
+}
+
+isValidQueenMove ((int*int) from, (int*int) to) : bool {
+    return(isValidRookMove(from, to) || isValidBishopMove(from, to));
+}
+
+isValidKingMove ((int*int) from, (int*int) to) : bool {
+    int rowDiff = abs(to.fst - from.fst);
+    int colDiff = abs(to.snd - from.snd);
+    bool inRange = (rowDiff <= 1) && (colDiff <= 1);
+    bool notSame = not((rowDiff == 0) && (colDiff == 0));
+    return(inRange && notSame);
+}
+
+findKing (int color) : (int*int) {
+    (int*int) kingPos = (0 - 1, 0 - 1);
+    int i = 0;
+    while i < 5 do {
+        int j = 0;
+        while j < 5 do {
+            int piece = board[i][j];
+            if (pieceType(piece) == 6) && (pieceColor(piece) == color) then {
+                kingPos = (i, j);
+            } else skip;
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    return(kingPos);
+}
+
+isInCheck (int color) : bool {
+    (int*int) kingPos = findKing(color);
+    int oppCol = 0 - 1;
+    if color == (0 - 1) then oppCol = 1; else skip;
+    
+    bool inCheck = false;
+    int i = 0;
+    while i < 5 do {
+        int j = 0;
+        while j < 5 do {
+            int piece = board[i][j];
+            if pieceColor(piece) == oppCol then {
+                (int*int) from = (i, j);
+                if isValidMoveForPiece(from, kingPos, piece) then {
+                    inCheck = true;
+                } else skip;
+            } else skip;
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    return(inCheck);
+}
+
+isValidMoveForPiece ((int*int) from, (int*int) to, int piece) : bool {
+    int pType = pieceType(piece);
+    bool result = false;
+    if pType == 1 then result = isValidPawnMove(from, to, piece); else
+    if pType == 2 then result = isValidRookMove(from, to); else
+    if pType == 3 then result = isValidKnightMove(from, to); else
+    if pType == 4 then result = isValidBishopMove(from, to); else
+    if pType == 5 then result = isValidQueenMove(from, to); else
+    if pType == 6 then result = isValidKingMove(from, to); else
+    result = false;
+    return(result);
+}
+
+hasLegalMoves (int color) : bool {
+    bool foundLegal = false;
+    int i = 0;
+    while i < 5 do {
+        int j = 0;
+        while j < 5 do {
+            int piece = board[i][j];
+            if pieceColor(piece) == color then {
+                (int*int) from = (i, j);
+                int k = 0;
+                while k < 5 do {
+                    int l = 0;
+                    while l < 5 do {
+                        (int*int) to = (k, l);
+                        if isValidMoveForPiece(from, to, piece) then {
+                            // Try the move
+                            int savedTarget = getPiece(to);
+                            int savedPiece = getPiece(from);
+                            setPiece(to, savedPiece);
+                            setPiece(from, 0);
+                            bool inCheck = isInCheck(color);
+                            // Restore
+                            setPiece(from, savedPiece);
+                            setPiece(to, savedTarget);
+                            if not(inCheck) then {
+                                foundLegal = true;
+                            } else skip;
+                        } else skip;
+                        l = l + 1;
+                    }
+                    k = k + 1;
+                }
+            } else skip;
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    return(foundLegal);
+}
+
+checkForGameOver() : void {
+    if gameOver.fst then skip; else {
+        bool whiteInCheck = isInCheck(1);
+        bool blackInCheck = isInCheck(0 - 1);
+        bool whiteHasMoves = hasLegalMoves(1);
+        bool blackHasMoves = hasLegalMoves(0 - 1);
+        
+        if whiteInCheck && not(whiteHasMoves) then {
+            gameOver = (true, 0 - 1);  // Black wins
+        } else
+        if blackInCheck && not(blackHasMoves) then {
+            gameOver = (true, 1);   // White wins
+        } else
+        if not(whiteHasMoves) || not(blackHasMoves) then {
+            gameOver = (true, 0);   // Stalemate
+        } else skip;
+    }
+}
+
+pieceSymbol (int piece) : string {
+    int pType = pieceType(piece);
+    int pColor = pieceColor(piece);
+    string symbol = "";
+    
+    if isPieceEmpty(piece) then {
+        symbol = "..";
+    } else {
+        if pType == 1 then symbol = "P"; else
+        if pType == 2 then symbol = "R"; else
+        if pType == 3 then symbol = "N"; else
+        if pType == 4 then symbol = "B"; else
+        if pType == 5 then symbol = "Q"; else
+        if pType == 6 then symbol = "K"; else
+        symbol = ".";
+        
+        if pColor == (0 - 1) then symbol = symbol + "b"; else
+        if pColor == 1 then symbol = symbol + "w"; else
+        symbol = "..";
+    }
+    
+    return(symbol);
+}
+
+printBoard() : void {
+    println("Board (0-4 rows, 0-4 cols):");
+    println("   0   1   2   3   4");
+    println("  --------------------");
+    int i = 0;
+    while i < 5 do {
+        int j = 0;
+        string[] row = [];
+        while j < 5 do {
+            int piece = board[i][j];
+            string sym = pieceSymbol(piece);
+            row = row @ [sym];
+            j = j + 1;
+        }
+        print(i);
+        print(" ");
+        println(row);
+        i = i + 1;
+    }
+    println("  --------------------");
+    println("");
+}
+
+quitGame() : void {
+    println("Goodbye!");
+}
+

@@ -1,0 +1,10 @@
+main() : void { 
+    string x = "Hej";
+    signum num = getNumber();
+    send("testing", num);
+}
+
+getNumber() : signum {
+    signum! res = prompt(signum);
+    if isOk(res) then return(getRes(res)); else getNumber();
+}

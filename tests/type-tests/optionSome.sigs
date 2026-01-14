@@ -1,0 +1,5 @@
+main () : void {
+    int? x = some(3);
+    println(isSome(x));
+    println(getOpt(x));
+}

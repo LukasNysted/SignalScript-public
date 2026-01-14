@@ -1,0 +1,3 @@
+main () : (int * string) {
+    (2, "Hello");
+}

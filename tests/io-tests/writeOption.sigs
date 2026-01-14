@@ -1,0 +1,10 @@
+main () : void {
+    int?? x = some(some(3));
+    filepath path = /optionWrite.txt;
+    writeFile(x, path);
+    int??! y = readFile(path, int??);
+    if isOk(y) then 
+        println(getRes(y)==x);
+    else 
+        println(getErr(y));
+}

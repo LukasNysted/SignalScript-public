@@ -1,0 +1,11 @@
+int y = 5;
+
+main () : void {
+    int y = 10;
+    int x = yPlusSix();
+    println(y + x);
+}
+
+yPlusSix () : int {
+    y + 6;
+}

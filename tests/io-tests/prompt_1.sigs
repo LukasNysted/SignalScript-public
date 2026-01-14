@@ -1,0 +1,17 @@
+main () : void {
+    println("Please input your name: ");
+    string x1 = prompt();
+    println ("thanks " + x1);
+    println("now your age: ");
+    int! age = prompt(int);
+    matchRes(age, notInt, gotAge);
+}
+
+gotAge (int age) : void {
+    if age >= 30 then println ("Gettin' old..."); else println ("Hello youngster!");
+}
+
+notInt (string err) : void {
+    println(err);
+    main();
+}

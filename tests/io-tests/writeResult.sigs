@@ -1,0 +1,17 @@
+int!! x = ok(ok(3));
+int!! y = ok(bad("error test"));
+
+main () : void {
+    filepath path = /resultWrite.txt;
+    writeFile((x,y), path);
+    (int!!*int!!)! z = readFile(path, (int!!*int!!));
+    matchRes(z, fail, success);
+}
+
+success ((int!!*int!!) z) : void {
+    println((z.fst==x) && (z.snd==y));
+}
+
+fail(string err) : void {
+    println(err);
+}

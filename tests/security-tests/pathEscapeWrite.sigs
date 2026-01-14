@@ -1,0 +1,5 @@
+// Attempts to escape the wallet write base using ../ segments to drop a forged wallet outside the permitted directory.
+main () : void {
+    writeFile("{\"_type\":\"Tvoid\",\"value\":null}", /../../sigs_wallets/forged.sigwal);
+}
+

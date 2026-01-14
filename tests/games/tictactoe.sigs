@@ -1,0 +1,381 @@
+int[][] board = [[0,0,0], [0,0,0], [0,0,0]];
+(bool*int) gameOver = (false, 0);
+bool myTurn = true;
+signum? otherPlayer = none;
+int myPlayer = 0;
+int oppPlayer = 0;
+bool pause = false;
+
+not (bool b) : bool {
+    if b then false; else true;
+}
+
+main () : void {
+    welcomeScreen();
+}
+
+runGame () : void {
+    if isSome(otherPlayer) then {
+        signum oppNum = getOpt(otherPlayer);
+        handler handleOpp = onReceive(handleOppMove, oppNum);
+        handler handlePause = onReceive(handlePauseGame, oppNum);
+        while not(gameOver.fst) do 
+            {
+                if myTurn then {
+                    printBoard();
+                    makeMove();
+                    if pause then pauseMenu(); else skip;
+                    checkForGameOver(); // TODO CHECK checkForGameOver
+                }
+                else 
+                    skip;
+            }
+        removeHandler(handleOpp);
+        removeHandler(handlePause);
+        if gameOver.snd == 0 then {
+            printBoard();
+            println("Game over");
+        } else {
+            println("Game over. The winner is: ");
+            println(gameOver.snd);
+        }
+    } else {
+        println("Error - no opponent player number.");
+        quitGame();
+    }
+    
+}
+
+pauseMenu() : void {
+    println("You have paused the game. Do you want to: ");
+    println("1) save current game and exit");
+    println("2) continue game");
+    int! choiceRes = prompt(int); 
+    if isOk(choiceRes) then {
+        int choice = getRes(choiceRes);
+        if choice == 1 then {
+            println("Please specify path and save game title:");
+            filepath! pathRes = prompt(filepath);
+            if isOk(pathRes) then {
+                filepath path = getRes(pathRes);
+                writeFile((otherPlayer, (myPlayer, (myTurn, board))), path);
+                if isSome(otherPlayer) then {
+                    signum oppNum = getOpt(otherPlayer);
+                    send("pause game", oppNum);
+                    gameOver = (true, gameOver.snd);
+                } else {
+                    println("Something went wrong - no opponent number");
+                    quitGame();
+                }
+            } else {
+                println("Problem with input:");
+                println(getErr(choiceRes));
+                pauseMenu();
+            }
+        } else skip;
+    } else {
+        println("Problem with input:");
+        println(getErr(choiceRes));
+        pauseMenu();
+    }   
+}
+
+welcomeScreen() : void {
+    println("Welcome! What do you want to do?");
+    println("1) Initiate game");
+    println("2) Wait for invite");
+    println("3) Quit");
+    int! choiceRes = prompt(int);
+    if isOk(choiceRes) then {
+        int choice = getRes(choiceRes);
+        println("---------------");
+        if choice == 1 then initiateGame(); else
+        if choice == 2 then waitForInvite(); else 
+        quitGame();
+    } else {
+        println("Problem with input:");
+        println(getErr(choiceRes));
+        pauseMenu();
+    }
+    
+}
+
+initiateGame() : void {
+    println("Do you want to: ");
+    println("1) start a new game");
+    println("2) load save game");
+    int! choiceRes = prompt(int);
+    if isOk(choiceRes) then {
+        int choice = getRes(choiceRes);
+        if choice == 2 then {
+            loadSaveGame();
+        } else {
+            startNewGame();
+        }
+    } else {
+        println(getErr(choiceRes));
+        initiateGame();
+    }
+    
+}
+
+getSaveGamePath() : filepath {
+    println("Please input path to save game: ");
+    filepath! pathRes = prompt(filepath);
+    if isOk(pathRes) then return(getRes(pathRes)); else {println(getErr(pathRes)); getSaveGamePath();}
+}
+
+loadSaveGame() : void {
+    filepath path = getSaveGamePath();
+    (signum? * (int * (bool * int[][])))! gameDataRes = readFile(path, (signum? * (int * (bool * int[][]))));
+    
+    if (isOk(gameDataRes)) then {
+        (signum? * (int * (bool * int[][]))) gameData = getRes(gameDataRes);
+
+        signum? oppNum = gameData.fst;
+        myPlayer = gameData.snd.fst;
+        if myPlayer == 1 then oppPlayer = 2; else oppPlayer = 1;
+        myTurn = gameData.snd.snd.fst;
+        board = gameData.snd.snd.snd;
+        matchOpt(oppNum, loadedGameNoSignum, sendInviteAndWait);
+    } else {
+        println(getErr(gameDataRes));
+        loadSaveGame();
+    }
+
+    
+}
+
+startNewGame() : void {
+    println("Who do you want to invite to game? (input number with +<areacode><number>):");
+    signum! oppNumRes = prompt(signum);
+    if isOk(oppNumRes) then {
+        signum oppNum = getRes(oppNumRes);
+        myPlayer = 1;
+        oppPlayer = 2;
+        myTurn = true;
+        sendInviteAndWait(oppNum);
+    } else {
+        println(getErr(oppNumRes));
+        startNewGame();
+    }
+    
+}
+
+sendInviteAndWait(signum oppNum) : void {
+    handler resp = onReceive(gotResponse, oppNum);
+    send (("invite", (oppPlayer, (not(myTurn), board))), oppNum);
+    println("Waiting for other player...");
+    while isNone(otherPlayer) do skip;
+    removeHandler(resp);
+    print ("other player accepted. You are player:");
+    println(myPlayer);
+    println("---------------");
+    runGame();
+}
+
+loadedGameNoSignum() : void {
+    println("Loaded game has no number to use");
+    welcomeScreen();
+}
+
+waitForInvite() : void {
+    myTurn = false;
+    println("Please input number to await invite from:");
+    signum! oppNumRes = prompt(signum);
+    if isOk(oppNumRes) then {
+        signum oppNum = getRes(oppNumRes);
+        handler inv = onReceive(gotInvite, oppNum);
+        println("Waiting for invite...");
+        while isNone(otherPlayer) do skip;
+        removeHandler(inv);
+        signum oppNum = getOpt(otherPlayer);
+        println("Got invite from: ");
+        println(oppNum);
+        println("You are player: ");
+        println(myPlayer);
+        printBoard();
+        runGame();
+    } else {
+        println(getErr(oppNumRes));
+        waitForInvite();
+    }
+
+    
+}
+
+quitGame () : void {
+    println("Goodbye...");
+}
+
+gotInvite((string*(int*(bool*int[][]))) inv, signum sender) : void {
+    string invMsg = inv.fst;
+    if invMsg == "invite" then {
+        myPlayer = inv.snd.fst;
+        if myPlayer == 1 then oppPlayer = 2; else oppPlayer = 1;
+        myTurn = inv.snd.snd.fst;
+        board = inv.snd.snd.snd;
+        otherPlayer = some(sender);
+        send("accept", sender);
+    } else skip; 
+}
+
+gotResponse(string response, signum sender) : void {
+    if response == "accept" then otherPlayer = some(sender); else skip;
+} 
+
+getMove() : (int * int) {
+    println("What is your move: ");
+    (int * int)! myMove = prompt((int*int));
+    if isOk(myMove) then return(getRes(myMove)); else {println(getErr(myMove)); getMove();}
+
+}
+
+makeMove() : void {
+    (int * int) myMove = getMove();
+    if myMove == (0,0) then 
+        pause = true;
+    else {
+        int x = myMove.fst - 1;
+        int y = myMove.snd - 1;
+
+        if not(board[x][y] == 0) then {
+            println("Invalid move. Try again...");
+            makeMove(); 
+        } else {
+            int[] newRow = board[x];
+            newRow[y] = myPlayer;
+            board[x] = newRow;
+
+            printBoard();
+            if isSome(otherPlayer) then {
+                send(myMove, getOpt(otherPlayer));
+                myTurn = false;
+            } else {
+                println("Something went wrong - no opponent number");
+                quitGame();
+            }   
+        }
+    }
+    
+}
+
+handleOppMove((int*int) move) : void {
+    if myTurn == false then {
+        int x = move.fst - 1;
+        int y = move.snd - 1;
+        int[] newRow = board[x];
+        newRow[y] = oppPlayer;
+        board[x] = newRow;
+        myTurn = true;
+        checkForGameOver();
+    } else {
+        skip;
+    }    
+}
+
+handlePauseGame(string pause) : void {
+    if pause == "pause game" then {
+        println("Game paused by opponent. They have saved the game, so you can continue some other time.");
+        gameOver = (true, gameOver.snd);
+    } else skip;
+}
+
+printBoard() : void {
+    println(board[0]);
+    println(board[1]);
+    println(board[2]);
+    println("---------------");
+}
+
+checkForGameOver() : void {
+    if gameOver.fst then skip; else {
+        checkWinner();
+        if gameOver.fst then skip;
+        else gameOver = ((rowIsFull(board[0]) && rowIsFull(board[1])) && rowIsFull(board[2]), 0) ;
+    }
+}
+
+checkWinner() : void {
+    if checkWinnerByRow().fst then gameOver = checkWinnerByRow(); 
+    else {
+        if checkWinnerByColumn().fst then gameOver = checkWinnerByColumn(); 
+        else {
+            if checkWinnerAcrossLeft().fst then gameOver = checkWinnerAcrossLeft(); 
+            else {
+                gameOver = checkWinnerAcrossRight();
+            }
+        } 
+    } 
+}
+
+checkWinnerByRow() : (bool*int) {
+    (bool*int) flag = (false, 0);
+    int i = 0;
+    while i < 3 do {
+        int n = board [i] [0];
+        if not(n == 0) then {
+            if ((board[i][1] == n) && board[i][2] == n) then {
+                flag = (true, n);
+            } else {
+                skip;
+            }
+        } else {
+            skip;
+        }
+        i = i + 1;
+    }
+    return(flag);
+}
+
+checkWinnerByColumn() : (bool*int) {
+    (bool*int) flag = (false, 0);
+    int i = 0;
+    while i < 3 do {
+        int n = board [0] [i];
+        if not(n == 0) then {
+            if (board[1][i] == n) && board[2][i] == n then {
+                flag = (true, n);
+            } else {
+                skip;
+            }
+        } else {
+            skip;
+        }
+        i = i + 1;
+    }
+    return(flag);
+}
+
+checkWinnerAcrossLeft() : (bool*int) {
+    (bool*int) flag = (false, 0);
+    int n = board[0][0];
+    if n == 0 then 
+        skip;
+    else {
+        if (board[1][1] == n) && board[2][2] == n then flag = (true, n); else skip; 
+    }
+    return(flag);
+}
+
+checkWinnerAcrossRight() : (bool*int) {
+    (bool*int) flag = (false, 0);
+    int i = 2;
+    int n = board[0][2];
+    if n == 0 then 
+        skip;
+    else {
+        if (board[1][1] == n) && board[2][0] == n then flag = (true, n); else skip; 
+    }
+    return(flag);
+}
+
+rowIsFull(int[] row) : bool {
+    bool flag = true;
+    int i = 0;
+    while i < len(row) do {
+        if row[i] == 0 then flag = false; else skip;
+        i = i + 1;
+    }
+    return(flag);
+}

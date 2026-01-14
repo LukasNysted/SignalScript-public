@@ -1,0 +1,13 @@
+main () : void {
+    println(someFun (doubleNumber, 5));
+}
+
+someFun ((fun (int) -> int) generator, int x) : int {
+    int y = generator(x);
+    int z = y+1;
+    return(z);
+}
+
+doubleNumber (int x) : int {
+    return(x*2);
+}

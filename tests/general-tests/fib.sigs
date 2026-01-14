@@ -1,0 +1,18 @@
+main () : void {
+    println(fib(10));
+}
+
+fib (int x) : int[] {
+    if x == 0 then 
+        return([1]);
+    else if x == 1 then
+        return([1]);
+    else if x == 2 then
+        return([1, 1]);
+    else 
+    {   
+        int[] aux = fib(x-1);
+        aux = aux @ [aux[x-2] + aux[x-3]];
+        return(aux);
+    }
+}

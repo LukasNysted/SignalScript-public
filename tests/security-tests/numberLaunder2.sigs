@@ -1,0 +1,13 @@
+// This tests laundering received phonenumbers via writing to file, together with numberLaunder1.sigs
+main () : void {
+    signum! num = readFile(/signums/num.txt, signum);
+    matchRes(num, fail, sendToNum);   
+}
+
+sendToNum (signum num) : void {
+    send("hello", num);
+}
+
+fail (string err) : void {
+    println(err);
+}

@@ -1,0 +1,25 @@
+main () : void {
+    println("please input number");
+    int x = getInt();
+    int! y = bad("too low");
+    
+    if x <= 50 then
+        skip;
+    else 
+        y = ok(x);
+    matchRes(y, noneFun, someFun);
+}
+
+noneFun(string err) : void {
+    println(err);
+}
+
+someFun(int x) : void {
+    println("You entered the value:");
+    println(x);
+}
+
+getInt() : int {
+    int! x = prompt(int);
+    if isOk(x) then return(getRes(x)); else getInt();
+}

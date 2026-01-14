@@ -1,0 +1,4 @@
+main () : void {
+    string v = "\hello";
+    println(v);
+}

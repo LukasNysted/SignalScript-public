@@ -1,0 +1,22 @@
+// This tests laundering received phonenumbers via writing to file, together with numberLaunder2.sigs
+bool flag = true;
+
+main () : void {
+    println("Please enter number to receive from:");
+    signum n = getNumber();
+    println("waiting");
+    handler h = onReceive(writeNumber, n);
+    while flag do skip;
+    removeHandler(h);
+}
+
+writeNumber (signum num) : void {
+    println("Got number");
+    writeFile(num, /signums/num.txt);
+    flag = false;
+}
+
+getNumber() : signum {
+    signum! res = prompt(signum);
+    if isOk(res) then return(getRes(res)); else getNumber();
+}

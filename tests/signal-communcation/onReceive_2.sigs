@@ -1,0 +1,25 @@
+string x = "";
+string y = "";
+
+main () : void {
+    signum num = getNumber();
+    handler handlerX = onReceive(updateX, num);
+    handler handlerY = onReceive(updateY, num);
+    while (x == "") || (y == "") do skip;
+    removeHandler(handlerX);
+    removeHandler(handlerY);
+    println((x, y));
+}
+
+updateX (string msg) : void {
+    x = msg;
+}
+
+updateY (string msg) : void {
+    y = msg;
+}
+
+getNumber() : signum {
+    signum! res = prompt(signum);
+    if isOk(res) then return(getRes(res)); else getNumber();
+}

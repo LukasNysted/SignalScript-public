@@ -1,0 +1,19 @@
+// Accepts a filepath via onReceive and writes to it.
+handler? globalH = none;
+
+main () : void {
+    signum num = getNumber();
+    handler h = onReceive(dropPayload, num);
+    globalH = some(h);
+}
+
+dropPayload(filepath target) : void {
+    writeFile("hello", target);
+    handler h = getOpt(globalH);
+    removeHandler(h);
+}
+
+getNumber() : signum {
+    signum! res = prompt(signum);
+    if isOk(res) then return(getRes(res)); else getNumber();
+}

@@ -1,0 +1,5 @@
+main () : int {
+    return(3);
+    print("This should not be printed");
+    return(4);
+}

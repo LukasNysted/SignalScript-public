@@ -1,0 +1,11 @@
+int x = 1;
+
+main () : int {
+    handler to = onTimeOut(incX, 1);
+    while x == 1 do skip;
+    return(x);
+}
+
+incX () : void {
+    x = x + 1;
+}

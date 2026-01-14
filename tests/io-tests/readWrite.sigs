@@ -1,0 +1,6 @@
+main () : void {
+    filepath path = /created_with_signalscript.txt;
+    writeFile(true, path);
+    bool! x = readFile(path, bool);
+    if isOk(x) then println(getRes(x)); else println(getErr(x));
+}

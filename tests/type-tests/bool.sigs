@@ -1,0 +1,8 @@
+bool f = false;
+
+main () : void {
+    if f == false then 
+        println("false");
+    else 
+        println("true");
+}

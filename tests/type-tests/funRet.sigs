@@ -1,0 +1,7 @@
+main() : (fun (int) -> int) {
+    return (someFun);
+}
+
+someFun (int x) : int {
+    return (x*2);
+}

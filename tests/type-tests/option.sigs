@@ -1,0 +1,30 @@
+main () : void {
+    println("please input number");
+    int x = getInt();
+    int? y = none;
+    
+    if x <= 50 then
+        skip;
+    else 
+        y = some(x);
+    matchOpt(y, noneFun, someFun);
+}
+
+noneFun() : void {
+    println("You entered a value smaller than or equal to 50");
+}
+
+someFun(int x) : void {
+    println("You entered the value:");
+    println(x);
+}
+
+getInt() : int {
+    int! x = prompt(int);
+    if isOk(x) then
+        return(getRes(x));
+    else {
+        println("Not a valid int. Please try again");
+        getInt();
+    }
+}

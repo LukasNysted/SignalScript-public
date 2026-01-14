@@ -1,0 +1,18 @@
+main() : void { 
+    int x = 3 + 2; 
+    x++; // x = 6
+    x = pow_while(x, 2);
+    int y = pow_rec(5, 3);
+    int z = 3;
+    println((y == 125) && (x == 36));
+}
+
+pow_while(int x, int y) : int {
+    int z = x;
+    while y != 1 do {z = z*x; y = y-1;}
+    return (z);
+}
+
+pow_rec(int x, int y) : int {
+    if y == 1 then x; else x*pow_rec(x, y-1);
+}

@@ -1,0 +1,13 @@
+main () : void {
+    otherFunction();
+    println("Hello second!");
+}
+
+otherFunction () : void {
+    onTimeOut(thirdFunction, 5, " third!");
+    println("Hello first!");
+}
+
+thirdFunction (string num) : void {
+    println("Hello" + num) ;
+}

@@ -1,0 +1,6 @@
+main () : void {
+    int[] xs = [1];
+    println(isEmpty(xs));
+}
+
+

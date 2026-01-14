@@ -1,0 +1,13 @@
+main () : void {
+    handler x = onTimeOut(printlnStr1, 10);
+    handler y = onTimeOut(printlnStr2, 2);
+    unref(y);
+}
+
+printlnStr1() : void {
+    println("hello1");
+}
+
+printlnStr2() : void {
+    println("hello2");
+}

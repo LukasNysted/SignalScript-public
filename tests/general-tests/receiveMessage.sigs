@@ -1,0 +1,33 @@
+handler? globalHandler = none;
+
+main () : void {
+    println("What number do you want to await message from?");
+    signum! numRes = prompt(signum);
+    matchRes(numRes, failure, success);
+}
+
+failure (string err) : void {
+    println(err);
+    println("try again");
+    main();
+}
+
+success (signum num) : void {
+    handler h = onReceive(gotMessage, num);
+    globalHandler = some(h);
+}
+
+gotMessage(string msg) : void {
+    println("Got message:");
+    println(msg);
+    
+    matchOpt(globalHandler, noHandler, someHandler);
+}
+
+noHandler () : void {
+    println("No handler to remove"); // should not be possible to reach this case
+}
+
+someHandler(handler h) : void {
+    removeHandler(h);
+}

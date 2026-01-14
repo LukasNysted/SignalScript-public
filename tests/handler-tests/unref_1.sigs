@@ -1,0 +1,8 @@
+main () : void {
+    handler x = onTimeOut(printlnStr, 10);
+    unref(x);
+}
+
+printlnStr() : void {
+    println("hello");
+}

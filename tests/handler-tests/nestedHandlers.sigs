@@ -1,0 +1,12 @@
+main () : void {
+    handler x = onTimeOut(f, 3);
+}
+
+f () : void {
+    println(1);
+    handler x = onTimeOut(g, 2);
+}
+
+g () : void {
+    println(2);
+}

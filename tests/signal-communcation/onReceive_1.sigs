@@ -1,0 +1,18 @@
+string x = "";
+
+main () : void {
+    signum num = getNumber();
+    handler h = onReceive(updateX, num);
+    while x == "" do skip;
+    removeHandler(h);
+    println(x);
+}
+
+updateX (string msg) : void {
+    x = msg;
+}
+
+getNumber() : signum {
+    signum! res = prompt(signum);
+    if isOk(res) then return(getRes(res)); else getNumber();
+}

@@ -1,0 +1,4 @@
+main () : void {
+    int! x = ok(3);
+    if isOk(x) then println(getRes(x)); else skip;
+}

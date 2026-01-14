@@ -1,0 +1,77 @@
+main () : void {
+    println("input filepath:");
+    filepath! res = prompt(filepath);
+    if isOk(res) then {
+        filepath x = getRes(res);
+        println(x);
+    } else {
+        println("Invalid filepath input");
+    }
+
+    println("input string:");
+    string x = prompt();
+    println(x);
+
+    println("Input bool:");
+    bool! res = prompt(bool);
+    if isOk(res) then {
+        bool x = getRes(res);
+        println(x);
+    } else {
+        println("Invalid bool input");
+    }
+
+    println("input string:");
+    string! res = prompt(string);
+    if isOk(res) then {
+        string x = getRes(res);
+        println(x);
+    } else {
+        println("Invalid string input");
+    }
+
+    println("input int:");
+    int! res = prompt(int);
+    if isOk(res) then {
+        int x = getRes(res);
+        println(x);
+    } else {
+        println("Invalid int input");
+    }
+
+    println("input double:");
+    double! res = prompt(double);
+    if isOk(res) then {
+        double x = getRes(res);
+        println(x);
+    } else {
+        println("Invalid double input");
+    }
+
+    println("input int[]:");
+    int[]! res = prompt(int[]);
+    if isOk(res) then {
+        int[] x = getRes(res);
+        println(x);
+    } else {
+        println("Invalid int[] input");
+    }
+
+    println("input (int*int):");
+    (int*int)! res = prompt((int*int));
+    if isOk(res) then {
+        (int*int) x = getRes(res);
+        println(x);
+    } else {
+        println("Invalid (int*int) input");
+    }
+
+    println("input signum:");
+    signum! res = prompt(signum);
+    if isOk(res) then {
+        signum x = getRes(res);
+        println(x);
+    } else {
+        println("Invalid signum input");
+    }
+}
